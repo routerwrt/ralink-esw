@@ -13,13 +13,15 @@
 #include <linux/workqueue.h>
 
 #define RALINK_ESW_MDIO_TIMEOUT_US		1000
-#define RALINK_ESW_STATS_POLL_INTERVAL		(2 * HZ)
-#define RALINK_ESW_ATU_TIMEOUT_US		2000
+#define RALINK_ESW_STATS_POLL_INTERVAL		(HZ / 4)
+#define RALINK_ESW_ATU_TIMEOUT_US		4000
 
 #define RALINK_ESW_NUM_PORTS			7
-#define RALINK_ESW_MAX_FRAME_LEN		1522
+
+#define RALINK_ESW_MAX_FRAME_LEN 1536
+
 #define RALINK_ESW_MAX_MTU \
-	(RALINK_ESW_MAX_FRAME_LEN - ETH_HLEN - VLAN_HLEN)
+	(RALINK_ESW_MAX_FRAME_LEN - ETH_HLEN - VLAN_HLEN - ETH_FCS_LEN)
 
 #define RALINK_ESW_NUM_VLANS			16
 #define RALINK_ESW_VID_NONE			0
@@ -305,7 +307,7 @@ struct ralink_esw_port_stats {
 	u64				rx_good_pkts;
 	u64				rx_bad_pkts;
 	u64				tx_good_pkts;
-	u64				tx_bad_pkts;
+	u64				tx_collisions;
 };
 
 struct ralink_esw_atu_entry {

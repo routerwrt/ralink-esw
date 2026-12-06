@@ -368,7 +368,7 @@ static const char ralink_esw_stats_strings[][ETH_GSTRING_LEN] = {
 	"rx_good_pkts",
 	"rx_bad_pkts",
 	"tx_good_pkts",
-	"tx_bad_pkts",
+	"tx_collisions",
 };
 
 static void ralink_esw_stats_update(struct ralink_esw *esw)
@@ -401,7 +401,7 @@ static void ralink_esw_stats_update(struct ralink_esw *esw)
 
 		esw->stats[port].tx_good_pkts +=
 			FIELD_GET(RALINK_ESW_PKT_CNT_GOOD, tx);
-		esw->stats[port].tx_bad_pkts +=
+		esw->stats[port].tx_collisions +=
 			FIELD_GET(RALINK_ESW_PKT_CNT_BAD, tx);
 
 		recycle |= RALINK_ESW_PCRI_TXOK_PKT_REC(port);
@@ -486,7 +486,7 @@ static void ralink_esw_get_ethtool_stats(struct dsa_switch *ds, int port,
 
 	if (esw->soc->has_tx_cntr) {
 		data[2] = esw->stats[port].tx_good_pkts;
-		data[3] = esw->stats[port].tx_bad_pkts;
+		data[3] = esw->stats[port].tx_collisions;
 	}
 
 	mutex_unlock(&esw->stats_mutex);
@@ -1606,7 +1606,7 @@ static int ralink_esw_setup(struct dsa_switch *ds)
 		FIELD_PREP(RALINK_ESW_SGC_IP_MULT_RULE, 0) |
 		FIELD_PREP(RALINK_ESW_SGC_RMC_RULE, 1) |
 		FIELD_PREP(RALINK_ESW_SGC_DIS_PKT_TX_ABORT, 0) |
-		FIELD_PREP(RALINK_ESW_SGC_PKT_MAX_LEN, 1) |
+		FIELD_PREP(RALINK_ESW_SGC_PKT_MAX_LEN, 0) |
 		FIELD_PREP(RALINK_ESW_SGC_BC_STORM_PROT, 0) |
 		FIELD_PREP(RALINK_ESW_SGC_AGING_INTERVAL, 1));
 
@@ -1913,7 +1913,6 @@ static const struct dsa_switch_ops ralink_esw_ops = {
 	.get_sset_count		= ralink_esw_get_sset_count,
 	.get_ethtool_stats	= ralink_esw_get_ethtool_stats,
 
-	/* phylink */
 	.phylink_get_caps	= ralink_esw_phylink_get_caps,
 };
 
