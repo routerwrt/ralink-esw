@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+> This repository has been superseded by the unified
+> [Ralink Ethernet Driver](https://github.com/routerwrt/ralink-eth).
+>
+> All further development and maintenance take place in the
+> unified driver repository.
+
+
 # Ralink-esw
 net: dsa: ralink: add ESW switch driver
 
